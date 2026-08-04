@@ -29,20 +29,21 @@ const dotenv = require('dotenv');
 
 
 dotenv.config();
-const chartJSNodeCanvas = new ChartJSNodeCanvas({ width: 1000, height: 600, backgroundColour: '#2f3136'});
+const chartJSNodeCanvas = new ChartJSNodeCanvas({ width: 1000, height: 600, backgroundColour: '#2f3136' });
 
 const priceChannelId = process.env.PRICE_CHANNEL_ID;
 const saplingChannelId = process.env.SAPLING_CHANNEL_ID;
 const orchardChannelId = process.env.ORCHARD_CHANNEL_ID;
 const lockboxChannelId = process.env.LOCKBOX_CHANNEL_ID;
 const shieldedChannelId = process.env.SHIELDED_CHANNEL_ID;
+const ironwoodChannelId = process.env.SHIELDED_CHANNEL_ID;
 
 const client = new Client({
     intents: [
-       GatewayIntentBits.Guilds,
-       GatewayIntentBits.GuildMessages,   
-       GatewayIntentBits.MessageContent
-   ],
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.MessageContent
+    ],
 });
 console.log("Booting...");
 
@@ -50,14 +51,14 @@ client.once('ready', async () => {
     console.log("Ready!");
     // Assert database connection
     console.log(`Checking database connection...`);
-	try {
-		await sequelize.authenticate();
+    try {
+        await sequelize.authenticate();
         // If connection is Ok, do initial database sync
         initDb();
-	} catch (error) {
-		console.log('Unable to connect to the database:', error.message);
-		process.exit(1);
-	}    
+    } catch (error) {
+        console.log('Unable to connect to the database:', error.message);
+        process.exit(1);
+    }
 
     // price widget
     await handleZecPriceChannel();
@@ -71,31 +72,31 @@ client.once('ready', async () => {
 
 async function handleZecPriceChannel() {
     const channel = await client.channels.fetch(priceChannelId);
-    if(channel) {
+    if (channel) {
         // console.log(`Zec price widget configured at ${priceChannelId}`);
     }
     else {
         console.log(`Invalid channel ${priceChannelId}`);
         return;
     }
-    
-    try {      
+
+    try {
         blockchainInfo = await axios.get('https://zecstats.info/api/status');
-        if(blockchainInfo) {
+        if (blockchainInfo) {
             const zecPrice = blockchainInfo.data.priceUsd.toLocaleString('en-US');
-            
+
             const priceChange24h = blockchainInfo.data.priceChange24h;
             console.log("price change 24h:", priceChange24h);
             const emojiUp = "🟢 ↗";;
             const emojiDown = "🔴 ↘️";
             const header = priceChange24h >= 0 ? emojiUp : emojiDown;
             const channelName = `${header} ZEC : $ ${zecPrice}`;
-            channel.edit({name: `${channelName}`}).then((c) => {
+            channel.edit({ name: `${channelName}` }).then((c) => {
                 console.log(`Channel edited, new name: ${channelName}`);
             }).catch((err) => { throw err });
         }
     }
-    catch(err) {
+    catch (err) {
         console.log(err);
     }
 }
@@ -105,41 +106,41 @@ async function handlePoolsChannel() {
     const orchardChannel = await client.channels.fetch(orchardChannelId);
     const lockboxChannel = await client.channels.fetch(lockboxChannelId);
     const shieldedChannel = await client.channels.fetch(shieldedChannelId);
+    const ironwoodChannel = await client.channels.fetch(ironwoodChannelId);
 
     let blockchainInfo;
     try {
-        // blockchainInfo = await axios.get('https://mainnet.zcashexplorer.app/api/v1/blockchain-info');
-        // const saplingChannelName = `🌱 Sapling: ${Math.floor(blockchainInfo.data.valuePools[2].chainValue).toLocaleString('en-US')} ZEC`;
-        // const orchardChannelName = `🌳 Orchard: ${Math.floor(blockchainInfo.data.valuePools[3].chainValue).toLocaleString('en-US')} ZEC`;
-        // const totalShieldedChannelName = `🛡️ Shielded: ${Math.floor(blockchainInfo.data.valuePools[1].chainValue + blockchainInfo.data.valuePools[2].chainValue + blockchainInfo.data.valuePools[3].chainValue).toLocaleString('en-US')} ZEC`;
-        // const lockboxChannelName = `🔐 Lockbox: ${Math.floor(blockchainInfo.data.valuePools[4].chainValue).toLocaleString('en-US')} ZEC`;
-
         blockchainInfo = await axios.get('https://zecstats.info/api/status');
         const saplingChannelName = `🌱 Sapling: ${Math.floor(blockchainInfo.data.valuePools.sapling).toLocaleString('en-US')} ZEC`;
         const orchardChannelName = `🌳 Orchard: ${Math.floor(blockchainInfo.data.valuePools.orchard).toLocaleString('en-US')} ZEC`;
         const totalShieldedChannelName = `🛡️ Shielded: ${Math.floor(blockchainInfo.data.valuePools.shielded).toLocaleString('en-US')} ZEC`;
         const lockboxChannelName = `🔐 Lockbox: ${Math.floor(blockchainInfo.data.valuePools.lockbox).toLocaleString('en-US')} ZEC`;
+        const ironwoodChannelName = `🌲 Ironwood: ${Math.floor(blockchainInfo.data.valuePools.ironwood).toLocaleString('en-US')} ZEC`;
 
-        saplingChannel.edit({name: `${saplingChannelName}`}).then((c) => {
+        saplingChannel.edit({ name: `${saplingChannelName}` }).then((c) => {
             console.log(`Channel edited, new name: ${saplingChannelName}`);
         }).catch((err) => { throw err });
 
-        orchardChannel.edit({name: `${orchardChannelName}`}).then((c) => {
+        orchardChannel.edit({ name: `${orchardChannelName}` }).then((c) => {
             console.log(`Channel edited, new name: ${orchardChannelName}`);
         }).catch((err) => { throw err });
 
-        lockboxChannel.edit({name: `${lockboxChannelName}`}).then((c) => {
+        lockboxChannel.edit({ name: `${lockboxChannelName}` }).then((c) => {
             console.log(`Channel edited, new name: ${lockboxChannelName}`);
         }).catch((err) => { throw err });
 
-        shieldedChannel.edit({name: `${totalShieldedChannelName}`}).then((c) => {
+        shieldedChannel.edit({ name: `${totalShieldedChannelName}` }).then((c) => {
             console.log(`Channel edited, new name: ${totalShieldedChannelName}`);
         }).catch((err) => { throw err });
 
-    } catch(err) {
+        ironwoodChannel.edit({ name: `${ironwoodChannelName}` }).then((c) => {
+            console.log(`Channel edited, new name: ${ironwoodChannelName}`);
+        }).catch((err) => { throw err });
+
+    } catch (err) {
         console.log('ZcashBlockExplorer API is unavaiable.\n' + err);
         return;
-    }        
+    }
 }
 
 const languages = {
@@ -239,139 +240,139 @@ const languages = {
         cd_hours: ' hours ',
         cd_hour: ' hour ',
         cd_day: ' day ',
-        cd_days: ' days '        
+        cd_days: ' days '
     }
 }
 
 client.on('interactionCreate', async interaction => {
     if (!interaction.isChatInputCommand()) return;
-    
+
     const { commandName } = interaction;
-    if(commandName === 'zecstats') {
+    if (commandName === 'zecstats') {
         interaction.deferReply();
         const local = interaction.locale == 'pt-BR' ? languages.pt : languages.en;
-        
+
         let bc;
         try {
             bc = await axios.get('https://api.blockchair.com/zcash/stats');
-        } catch(err) {
+        } catch (err) {
             interaction.editReply('BlockChair API is unavaiable.\n' + err);
             return;
         }
-                
+
         const blockChair = bc.data;
 
         const res = await fetchCoinGECKO();
 
-        if(!res || !res.success) {
+        if (!res || !res.success) {
             await interaction.editReply('CoinGecko API is unavaible.\n');
             return;
         }
         const [chart, uuid] = await createChart();
-        
-        const attach = new AttachmentBuilder(chart, {name: uuid+'.png'});
-                
+
+        const attach = new AttachmentBuilder(chart, { name: uuid + '.png' });
+
         const zcashEmbed = new EmbedBuilder()
             .setColor(0xf4b728)
-            .setAuthor({name: local.title, iconURL: res.data.image.thumb})
+            .setAuthor({ name: local.title, iconURL: res.data.image.thumb })
             .setDescription(local.description)
             // .setThumbnail(res.data.image.large)            
             .addFields([
-                {name: local.ticker, value: res.data.name, inline: true},
-                {name: local.symbol, value: res.data.symbol, inline: true},
-                {name: local.algo, value: res.data.hashing_algorithm, inline: true}
+                { name: local.ticker, value: res.data.name, inline: true },
+                { name: local.symbol, value: res.data.symbol, inline: true },
+                { name: local.algo, value: res.data.hashing_algorithm, inline: true }
             ])
             .addFields([
-                {name: local.market_usd, value: '$ '+res.data.market_data.current_price.usd.toLocaleString(interaction.locale || 'en-US'), inline: true},
-                {name: local.market_btc, value: '₿ '+JSON.stringify(res.data.market_data.current_price.btc), inline: true},
-                {name: local.market_brl, value: 'R$ '+res.data.market_data.current_price.brl.toLocaleString(interaction.locale || 'en-US'), inline: true}
+                { name: local.market_usd, value: '$ ' + res.data.market_data.current_price.usd.toLocaleString(interaction.locale || 'en-US'), inline: true },
+                { name: local.market_btc, value: '₿ ' + JSON.stringify(res.data.market_data.current_price.btc), inline: true },
+                { name: local.market_brl, value: 'R$ ' + res.data.market_data.current_price.brl.toLocaleString(interaction.locale || 'en-US'), inline: true }
             ])
             .addFields([
-                {name: local.price_low, value: '$ '+res.data.market_data.low_24h.usd.toLocaleString(interaction.locale || 'en-US'), inline: true},
-                {name: local.price_high, value: '$ '+res.data.market_data.high_24h.usd.toLocaleString(interaction.locale || 'en-US'), inline: true},
-                {name: local.price_percent, value: res.data.market_data.price_change_percentage_24h.toLocaleString(interaction.locale || 'en-US')+' %', inline: true}
+                { name: local.price_low, value: '$ ' + res.data.market_data.low_24h.usd.toLocaleString(interaction.locale || 'en-US'), inline: true },
+                { name: local.price_high, value: '$ ' + res.data.market_data.high_24h.usd.toLocaleString(interaction.locale || 'en-US'), inline: true },
+                { name: local.price_percent, value: res.data.market_data.price_change_percentage_24h.toLocaleString(interaction.locale || 'en-US') + ' %', inline: true }
             ])
             .addFields([
-                {name: local.atl_price, value: '$ '+res.data.market_data.atl.usd.toLocaleString(interaction.locale || 'en-US'), inline: true},
-                {name: local.ath_date, value: new Date(res.data.market_data.atl_date.usd).toLocaleDateString(interaction.locale || 'en-US'), inline: true},
-                {name: local.atl_change, value: res.data.market_data.atl_change_percentage.usd.toLocaleString(interaction.locale || 'en-US')+' %', inline: true}
+                { name: local.atl_price, value: '$ ' + res.data.market_data.atl.usd.toLocaleString(interaction.locale || 'en-US'), inline: true },
+                { name: local.ath_date, value: new Date(res.data.market_data.atl_date.usd).toLocaleDateString(interaction.locale || 'en-US'), inline: true },
+                { name: local.atl_change, value: res.data.market_data.atl_change_percentage.usd.toLocaleString(interaction.locale || 'en-US') + ' %', inline: true }
             ])
             .addFields([
-                {name: local.ath_price, value: '$ '+res.data.market_data.ath.usd.toLocaleString(interaction.locale || 'en-US'), inline: true},
-                {name: local.ath_date, value: new Date(res.data.market_data.ath_date.usd).toLocaleDateString(interaction.locale || 'en-US'), inline: true},
-                {name: local.ath_change, value: res.data.market_data.ath_change_percentage.usd.toLocaleString(interaction.locale || 'en-US')+' %', inline: true}
+                { name: local.ath_price, value: '$ ' + res.data.market_data.ath.usd.toLocaleString(interaction.locale || 'en-US'), inline: true },
+                { name: local.ath_date, value: new Date(res.data.market_data.ath_date.usd).toLocaleDateString(interaction.locale || 'en-US'), inline: true },
+                { name: local.ath_change, value: res.data.market_data.ath_change_percentage.usd.toLocaleString(interaction.locale || 'en-US') + ' %', inline: true }
             ])
             .addFields([
-                {name: local.market_cap, value: '$ '+res.data.market_data.market_cap.usd.toLocaleString(interaction.locale || 'en-US') + ' ('+ local.market_cap_rank + res.data.market_cap_rank+')', inline: true},
-                {name: local.max_supply, value: res.data.market_data.max_supply.toLocaleString(interaction.locale || 'en-US') + ' ZEC', inline: true},
-                {name: local.circulation, value: Math.floor(res.data.market_data.circulating_supply).toLocaleString(interaction.locale || 'en-US') + ' ZEC', inline: true}
+                { name: local.market_cap, value: '$ ' + res.data.market_data.market_cap.usd.toLocaleString(interaction.locale || 'en-US') + ' (' + local.market_cap_rank + res.data.market_cap_rank + ')', inline: true },
+                { name: local.max_supply, value: res.data.market_data.max_supply.toLocaleString(interaction.locale || 'en-US') + ' ZEC', inline: true },
+                { name: local.circulation, value: Math.floor(res.data.market_data.circulating_supply).toLocaleString(interaction.locale || 'en-US') + ' ZEC', inline: true }
             ])
             .addFields([
-                {name: local.block_height, value: blockChair.data.blocks.toLocaleString(interaction.locale || 'en-US'), inline: true},
-                {name: local.full_node, value: blockChair.data.nodes.toLocaleString(interaction.locale || 'en-US'), inline: true},
-                {name: local.wallets_hodl, value: blockChair.data.hodling_addresses.toLocaleString(interaction.locale || 'en-US'), inline: true}
+                { name: local.block_height, value: blockChair.data.blocks.toLocaleString(interaction.locale || 'en-US'), inline: true },
+                { name: local.full_node, value: blockChair.data.nodes.toLocaleString(interaction.locale || 'en-US'), inline: true },
+                { name: local.wallets_hodl, value: blockChair.data.hodling_addresses.toLocaleString(interaction.locale || 'en-US'), inline: true }
             ])
             .addFields([
-                {name: local.chain_size, value: (blockChair.data.blockchain_size/1000000000).toLocaleString(interaction.locale || 'en-US') + ' GB', inline: true},                
-                {name: local.blocks_mined, value: blockChair.data.blocks_24h.toLocaleString(), inline: true},
-                {name: local.hashrate, value: (blockChair.data.hashrate_24h/1000000000).toLocaleString(interaction.locale || 'en-US') + ' GH/s', inline: true}
+                { name: local.chain_size, value: (blockChair.data.blockchain_size / 1000000000).toLocaleString(interaction.locale || 'en-US') + ' GB', inline: true },
+                { name: local.blocks_mined, value: blockChair.data.blocks_24h.toLocaleString(), inline: true },
+                { name: local.hashrate, value: (blockChair.data.hashrate_24h / 1000000000).toLocaleString(interaction.locale || 'en-US') + ' GH/s', inline: true }
             ])
             .addFields([
-                {name: local.volume, value: '$ '+res.data.market_data.total_volume.usd.toLocaleString(interaction.locale || 'en-US'), inline: true},                
+                { name: local.volume, value: '$ ' + res.data.market_data.total_volume.usd.toLocaleString(interaction.locale || 'en-US'), inline: true },
             ])
-            .setImage('attachment://'+uuid+'.png')
+            .setImage('attachment://' + uuid + '.png')
             .setTimestamp()
-            .setFooter({text: local.credits})
-            
-        await interaction.editReply({embeds: [zcashEmbed], files: [attach]})
-        .catch(err => {            
-            console.log(err);
-        })
+            .setFooter({ text: local.credits })
+
+        await interaction.editReply({ embeds: [zcashEmbed], files: [attach] })
+            .catch(err => {
+                console.log(err);
+            })
     }
 
-    if(commandName == 'zcountdown') {
+    if (commandName == 'zcountdown') {
         await interaction.deferReply();
         const local = interaction.locale == 'pt-BR' ? languages.pt : languages.en;
 
         let res;
         try {
             res = await axios.get('http://13.58.71.62:3001/');
-        } catch(err) {
+        } catch (err) {
             interaction.editReply('Countdown API is unavaiavle.\n' + err);
             return;
         };
-        
+
         const countdown = res.data;
-        
+
         const d = countdown.countdown.days;
         const h = countdown.countdown.hours;
         const m = countdown.countdown.mins;
         const s = countdown.countdown.secs;
-        
+
         const remaining = d + (d > 1 ? local.cd_days : local.cd_day) + h + (h > 1 ? local.cd_hours : local.cd_hour) + m + (m > 1 ? local.cd_mins : local.cd_min) + s + (s > 1 ? local.cd_secs : local.cd_sec);
         const halvingDate = new Date(countdown.halving_date);
-        
+
         const countdownEmbed = new EmbedBuilder()
             .setTitle(local.cd_title)
             .setColor(0x2e93a1)
             .setDescription(local.cd_description)
             .addFields([
-                {name: local.cd_curr_height, value: countdown.height.toLocaleString(), inline: true},
-                {name: local.cd_halv_height, value: countdown.next_halving.toLocaleString(), inline: true},
-                {name: local.cd_remain_blocks, value: countdown.remaining_blocks.toLocaleString(), inline: true},
+                { name: local.cd_curr_height, value: countdown.height.toLocaleString(), inline: true },
+                { name: local.cd_halv_height, value: countdown.next_halving.toLocaleString(), inline: true },
+                { name: local.cd_remain_blocks, value: countdown.remaining_blocks.toLocaleString(), inline: true },
             ])
             .addFields([
-                {name: local.cd_curr_subsidy, value: (countdown.current_subsidy / 10**8).toLocaleString() + ' ZEC', inline: true},
-                {name: local.cd_halv_subsidy, value: (countdown.next_subsidy / 10**8).toLocaleString() + ' ZEC', inline: true},
+                { name: local.cd_curr_subsidy, value: (countdown.current_subsidy / 10 ** 8).toLocaleString() + ' ZEC', inline: true },
+                { name: local.cd_halv_subsidy, value: (countdown.next_subsidy / 10 ** 8).toLocaleString() + ' ZEC', inline: true },
             ])
             .addFields([
-                {name: local.cd_date, value: '🗓️ ' + (halvingDate.toLocaleDateString(interaction.locale) + ' 🕙 ' + halvingDate.toLocaleTimeString(interaction.locale, {timeZone: 'Etc/UTC', timeStyle: 'short'}) + ' (UTC)')},
-                {name: local.cd_countdown, value: remaining}
+                { name: local.cd_date, value: '🗓️ ' + (halvingDate.toLocaleDateString(interaction.locale) + ' 🕙 ' + halvingDate.toLocaleTimeString(interaction.locale, { timeZone: 'Etc/UTC', timeStyle: 'short' }) + ' (UTC)') },
+                { name: local.cd_countdown, value: remaining }
             ])
-            .setFooter({text: local.cd_aprox_date})
+            .setFooter({ text: local.cd_aprox_date })
             .setTimestamp();
 
-        await interaction.editReply({embeds:[countdownEmbed]}).catch();
+        await interaction.editReply({ embeds: [countdownEmbed] }).catch();
     }
 });
 
@@ -391,7 +392,7 @@ async function createChart() {
         m.y = el[1];
         return m
     });
-    
+
     const data = {
         //labels: mapped,
         datasets: [
@@ -406,22 +407,22 @@ async function createChart() {
             }
         ]
     }
-    
+
     const chartConfig = {
         type: 'line',
         data: data,
         options: {
             plugins: {
-            filler: {
-                propagate: false,
-            },
-            title: {
-                display: false,
-                text: (ctx) => 'Fill: ' + ctx.chart.data.datasets[0].fill
-            }
+                filler: {
+                    propagate: false,
+                },
+                title: {
+                    display: false,
+                    text: (ctx) => 'Fill: ' + ctx.chart.data.datasets[0].fill
+                }
             },
             interaction: {
-            intersect: false,
+                intersect: false,
             }
         }
     }
@@ -431,7 +432,7 @@ async function createChart() {
 }
 
 async function fetchCoinGECKO() {
-    let res;    
+    let res;
     try {
         res = await axios.get('https://api.coingecko.com/api/v3/coins/zcash', {
             headers: {
@@ -448,14 +449,14 @@ async function fetchCoinGECKO() {
         });
         return { success: true, data: res.data };
     }
-    catch(err) {
+    catch (err) {
         console.log(err);
         return { success: false };
     }
 }
 
 client.on('messageCreate', async (i) => {
-    if(i.author.bot) return;
+    if (i.author.bot) return;
     const cmd = i.content.split(' ');
 
     // if(cmd[0].toLowerCase() == "^halving") {
@@ -491,7 +492,7 @@ client.on('messageCreate', async (i) => {
     //                     // const halvDate = new Date(res.data.halving_date);
     //                     // const channelName = `📅 ${halvDate.toLocaleDateString()} ${halvDate.toLocaleTimeString()}`
     //                     // console.log(`${channelName}`)                        
-                       
+
     //                     const lChannel = await i.guild.channels.fetch(channelId);                         
     //                     // console.log(lChannel.name)
 
@@ -538,7 +539,7 @@ client.on('messageCreate', async (i) => {
     //         });
 
     //         const otherCoin = marketData.sort((a, b) => b.market_cap - a.market_cap)[0];
-            
+
     //         if (!otherCoin) {
     //             await i.reply({embeds: [{                
     //                 title: '🚫 Currency error!',
@@ -564,7 +565,7 @@ client.on('messageCreate', async (i) => {
     //         });
 
     //         console.log(data)
-            
+
     //         await i.reply({
     //             embeds: [
     //                 {
@@ -597,38 +598,42 @@ client.on('messageCreate', async (i) => {
     //     }
     // }
 
-    if(cmd[0].toLowerCase() == '$zconvert' || cmd[0].toLowerCase() == '$zconv') {
+    if (cmd[0].toLowerCase() == '$zconvert' || cmd[0].toLowerCase() == '$zconv') {
         const validFiat = await axios.get('https://api.coingecko.com/api/v3/simple/supported_vs_currencies', {
             headers: { 'User-Agent': 'zec-stats-bot' }
         });
-        let amountZec = parseFloat(cmd[1].replace(/,/g,'.'));
+        let amountZec = parseFloat(cmd[1].replace(/,/g, '.'));
         const convertFrom = cmd[2];
         const currency = cmd[4];
 
-        if(isNaN(amountZec) || !cmd[4]) {
-            await i.reply({embeds: [{                
-                title: '🚫 Command error!',
-                color: 0xff0000,
-                description: `I didn't understand your command.\nTo convert **ZEC** amount to fiat currency try the following command:\n\`$zconvert <amount> ZEC to <fiat_currency>\``
-            }]});
+        if (isNaN(amountZec) || !cmd[4]) {
+            await i.reply({
+                embeds: [{
+                    title: '🚫 Command error!',
+                    color: 0xff0000,
+                    description: `I didn't understand your command.\nTo convert **ZEC** amount to fiat currency try the following command:\n\`$zconvert <amount> ZEC to <fiat_currency>\``
+                }]
+            });
             return;
         }
 
         let currencyError = false;
-        if(convertFrom.toLocaleLowerCase() === 'zec') {
-            if(!validFiat.data.includes(currency.toLowerCase())) currencyError = true;
+        if (convertFrom.toLocaleLowerCase() === 'zec') {
+            if (!validFiat.data.includes(currency.toLowerCase())) currencyError = true;
         }
         else {
-            if(!validFiat.data.includes(convertFrom.toLowerCase())) currencyError = true;
+            if (!validFiat.data.includes(convertFrom.toLowerCase())) currencyError = true;
             // if(currency.toLowerCase() !== 'zec') currencyError = true;
         }
 
-        if(currencyError) {
-            await i.reply({embeds: [{                
-                title: '🚫 Currency error!',
-                color: 0xff0000,
-                description: `Sorry, ${convertFrom.toLowerCase() === 'zec' ? currency : convertFrom} is not recognized as a valid fiat currency.`
-            }]});
+        if (currencyError) {
+            await i.reply({
+                embeds: [{
+                    title: '🚫 Currency error!',
+                    color: 0xff0000,
+                    description: `Sorry, ${convertFrom.toLowerCase() === 'zec' ? currency : convertFrom} is not recognized as a valid fiat currency.`
+                }]
+            });
             return;
         }
 
@@ -640,32 +645,36 @@ client.on('messageCreate', async (i) => {
             }
         });
 
-        if(convertFrom.toLowerCase() !== 'zec') {
+        if (convertFrom.toLowerCase() !== 'zec') {
             amountZec = amountZec / Object.values(zecPrice.data.zcash);
         }
 
-        if(amountZec <= 0 || amountZec > 21000000) {
-            await i.reply({embeds: [{                
-                title: '🚫 Amount error!',
-                color: 0xff0000,
-                description: `This is not a valid ZEC amount.\nPlease provide an amount greater than *zero* and less than 21 million.`
-            }]});
+        if (amountZec <= 0 || amountZec > 21000000) {
+            await i.reply({
+                embeds: [{
+                    title: '🚫 Amount error!',
+                    color: 0xff0000,
+                    description: `This is not a valid ZEC amount.\nPlease provide an amount greater than *zero* and less than 21 million.`
+                }]
+            });
             return;
-        }     
-        
-        await i.reply({embeds: [{                
-            title: '<:zcash:1060629265961472080> ZEC conversion tool',
-            color: 0xf4b728,
-            description: `You're converting **${cmd[1]} ${convertFrom.toUpperCase()}** to **${currency.toUpperCase()}**.`,
-            fields: [
-                {name: 'ZEC amount', value: `<:zcash:1060629265961472080> ${amountZec} ZEC`, inline: true},
-                {name: `Equivalent in ${convertFrom.toLowerCase() === 'zec' ? currency.toUpperCase() : convertFrom.toUpperCase()}`, value: `$ ${(Object.values(zecPrice.data.zcash) * amountZec).toLocaleString()} ${convertFrom.toLowerCase() === 'zec' ? currency.toUpperCase() : convertFrom.toUpperCase()}`, inline: true}
-            ]
-        }]});
+        }
+
+        await i.reply({
+            embeds: [{
+                title: '<:zcash:1060629265961472080> ZEC conversion tool',
+                color: 0xf4b728,
+                description: `You're converting **${cmd[1]} ${convertFrom.toUpperCase()}** to **${currency.toUpperCase()}**.`,
+                fields: [
+                    { name: 'ZEC amount', value: `<:zcash:1060629265961472080> ${amountZec} ZEC`, inline: true },
+                    { name: `Equivalent in ${convertFrom.toLowerCase() === 'zec' ? currency.toUpperCase() : convertFrom.toUpperCase()}`, value: `$ ${(Object.values(zecPrice.data.zcash) * amountZec).toLocaleString()} ${convertFrom.toLowerCase() === 'zec' ? currency.toUpperCase() : convertFrom.toUpperCase()}`, inline: true }
+                ]
+            }]
+        });
     }
-    else if(cmd[0].toLocaleLowerCase() == '!txinfo') {
+    else if (cmd[0].toLocaleLowerCase() == '!txinfo') {
         const txid = cmd[1].toString();
-        if(!txid || txid == '') {
+        if (!txid || txid == '') {
             await i.reply("Please provide a transaction id.");
             return;
         }
@@ -673,7 +682,7 @@ client.on('messageCreate', async (i) => {
         axios.get(`https://api.3xpl.com/zcash/transaction/${txid}?data=transaction,events&limit=100&mixins=stats`, {
             headers: {
                 'Authorization': 'Bearer 3A0_t3st3xplor3rpub11cb3t4efcd21748a5e'
-            }        
+            }
         }).then(async (res) => {
             const best_height = res.data.mixins.stats.zcash.best_block;
             const in_block = res.data.data.transaction.block;
@@ -684,13 +693,13 @@ client.on('messageCreate', async (i) => {
             let outputs = [];
 
             events['zcash-main'].forEach((t) => {
-                if(parseFloat(t.effect) < 0) inputs.push(`- **${t.address.startsWith('t') ? 'transparent-pool' : t.address}**\n  - ${parseFloat(t.effect / 10**8).toFixed(8)} ZEC`)
-                else if(parseFloat(t.effect) >= 0 && t.address != "the-void") outputs.push(`- **${t.address.startsWith('t') ? 'transparent-pool' : t.address}**\n  - ${parseFloat(t.effect / 10**8).toFixed(8)} ZEC`)
+                if (parseFloat(t.effect) < 0) inputs.push(`- **${t.address.startsWith('t') ? 'transparent-pool' : t.address}**\n  - ${parseFloat(t.effect / 10 ** 8).toFixed(8)} ZEC`)
+                else if (parseFloat(t.effect) >= 0 && t.address != "the-void") outputs.push(`- **${t.address.startsWith('t') ? 'transparent-pool' : t.address}**\n  - ${parseFloat(t.effect / 10 ** 8).toFixed(8)} ZEC`)
             });
 
             let trimInput = [];
-            if(inputs.length > 8) {
-                for(let i = 0; i < 8; i ++) {
+            if (inputs.length > 8) {
+                for (let i = 0; i < 8; i++) {
                     trimInput.push(inputs[i]);
                 }
                 trimInput[8] = `- **And ${inputs.length - 8} more ...**`;
@@ -698,8 +707,8 @@ client.on('messageCreate', async (i) => {
             else trimInput = inputs;
 
             let trimOutput = [];
-            if(outputs.length > 8) {
-                for(let i = 0; i < 8; i ++) {
+            if (outputs.length > 8) {
+                for (let i = 0; i < 8; i++) {
                     trimOutput.push(outputs[i]);
                 }
                 trimOutput[8] = `- **And ${outputs.length - 8} more ...**`;
@@ -707,72 +716,74 @@ client.on('messageCreate', async (i) => {
             else trimOutput = outputs;
 
             const txEmbed = new EmbedBuilder()
-            .setColor(0xf4b728)
-            .setAuthor({name: "Transaction details", iconURL: "https://bitzecbzc.github.io/wp-content/uploads/2019/03/zcash-icon-black.png"})
-            // .setTitle(`Transaction details`)
-            .setDescription(`Details for transaction id [${txid}](https://3xpl.com/zcash/transaction/${txid})`)
-            .setThumbnail("https://bitzecbzc.github.io/wp-content/uploads/2019/03/zcash-icon-fullcolor.png")
-            .addFields([
-                {name: "In Block", value: (in_block > 0 ? `${in_block}` : "Not mined yet"), inline: true},
-                {name: "Confirmations", value: (in_block > 0 ? `${(best_height - in_block)+1}` : "In mempool"), inline: true},
-                {name: "Fee", value: (`${parseInt(fee) / 10**8} ZEC`), inline: false},
-            ])
-            .addFields([
-                {name: "Inputs", value: `${trimInput.join('\n')}`, inline: true},
-                {name: "Outputs", value: `${trimOutput.join('\n')}`, inline: true},
-            ])
-            .setTimestamp()
-            .setFooter({text: "Data provided by 3xpl.com", iconURL: "https://3xpl.com/assets/images/favicons/32.png"})
+                .setColor(0xf4b728)
+                .setAuthor({ name: "Transaction details", iconURL: "https://bitzecbzc.github.io/wp-content/uploads/2019/03/zcash-icon-black.png" })
+                // .setTitle(`Transaction details`)
+                .setDescription(`Details for transaction id [${txid}](https://3xpl.com/zcash/transaction/${txid})`)
+                .setThumbnail("https://bitzecbzc.github.io/wp-content/uploads/2019/03/zcash-icon-fullcolor.png")
+                .addFields([
+                    { name: "In Block", value: (in_block > 0 ? `${in_block}` : "Not mined yet"), inline: true },
+                    { name: "Confirmations", value: (in_block > 0 ? `${(best_height - in_block) + 1}` : "In mempool"), inline: true },
+                    { name: "Fee", value: (`${parseInt(fee) / 10 ** 8} ZEC`), inline: false },
+                ])
+                .addFields([
+                    { name: "Inputs", value: `${trimInput.join('\n')}`, inline: true },
+                    { name: "Outputs", value: `${trimOutput.join('\n')}`, inline: true },
+                ])
+                .setTimestamp()
+                .setFooter({ text: "Data provided by 3xpl.com", iconURL: "https://3xpl.com/assets/images/favicons/32.png" })
 
-            await i.reply({embeds: [txEmbed]});
+            await i.reply({ embeds: [txEmbed] });
         }).catch(err => console.log(err));
 
     }
-    
+
     // else if(cmd[0].toLowerCase() == '$zpool' || cmd[0].toLowerCase() == '$zpools' || cmd[0].toLowerCase() == '$poolz') {
-    else if(cmd[0].toLowerCase() == '$ztest') {
+    else if (cmd[0].toLowerCase() == '$ztest') {
         await i.channel.sendTyping();
         let blockchainInfo;
         try {
             blockchainInfo = await axios.get('https://mainnet.zcashexplorer.app/api/v1/blockchain-info');
-        } catch(err) {
+        } catch (err) {
             interaction.editReply('ZcashBlockExplorer API is unavaiable.\n' + err);
             return;
         }
         // console.log(blockchainInfo.data)
-        
+
         let totalSupply = blockchainInfo.data.chainSupply.chainValue;
         let totalShield = blockchainInfo.data.valuePools[1].chainValue + blockchainInfo.data.valuePools[2].chainValue + blockchainInfo.data.valuePools[3].chainValue;
         let shieldPercent = (totalShield / totalSupply) * 100;
-        
-        await i.reply({embeds: [{                
-            title: '<:zcash:1060629265961472080> Chain Value Pool Info',
-            color: 0xf4b728,
-            description: `Check Zcash $ZEC supply in each value pool.`,
-            fields: [
-                {name: 'Total Supply', value: `<:zcash:1060629265961472080> **${totalSupply.toLocaleString('en-US')} ZEC**`, inline: false},
-                // {name: 'Transparent', value: `<:zcash:1060629265961472080> **${blockchainInfo.data.valuePools[0].chainValue.toLocaleString('en-US')} ZEC**`, inline: false},
-                {name: 'Shielded:', value: `<:zcash:1060629265961472080> **${totalShield.toLocaleString('en-US')} ZEC** (${shieldPercent.toFixed(2)} %)`, inline: false},                
-                {name: 'Sprout', value: `<:zcash:1060629265961472080> **${blockchainInfo.data.valuePools[1].chainValue.toLocaleString('en-US')} ZEC**`, inline: false},
-                {name: 'Sapling', value: `<:zcash:1060629265961472080> **${blockchainInfo.data.valuePools[2].chainValue.toLocaleString('en-US')} ZEC**`, inline: true},
-                {name: 'Orchard', value: `<:zcash:1060629265961472080> **${blockchainInfo.data.valuePools[3].chainValue.toLocaleString('en-US')} ZEC**`, inline: false},                
-                {name: 'Lockbox', value: `<:zcash:1060629265961472080> **${blockchainInfo.data.valuePools[4].chainValue.toLocaleString('en-US')} ZEC**`, inline: false},                                
-            ],
-            footer: {text: 'Data provided by ZcashBlockExplorer API'},
-            timestamp: new Date()
-        }]});
+
+        await i.reply({
+            embeds: [{
+                title: '<:zcash:1060629265961472080> Chain Value Pool Info',
+                color: 0xf4b728,
+                description: `Check Zcash $ZEC supply in each value pool.`,
+                fields: [
+                    { name: 'Total Supply', value: `<:zcash:1060629265961472080> **${totalSupply.toLocaleString('en-US')} ZEC**`, inline: false },
+                    // {name: 'Transparent', value: `<:zcash:1060629265961472080> **${blockchainInfo.data.valuePools[0].chainValue.toLocaleString('en-US')} ZEC**`, inline: false},
+                    { name: 'Shielded:', value: `<:zcash:1060629265961472080> **${totalShield.toLocaleString('en-US')} ZEC** (${shieldPercent.toFixed(2)} %)`, inline: false },
+                    { name: 'Sprout', value: `<:zcash:1060629265961472080> **${blockchainInfo.data.valuePools[1].chainValue.toLocaleString('en-US')} ZEC**`, inline: false },
+                    { name: 'Sapling', value: `<:zcash:1060629265961472080> **${blockchainInfo.data.valuePools[2].chainValue.toLocaleString('en-US')} ZEC**`, inline: true },
+                    { name: 'Orchard', value: `<:zcash:1060629265961472080> **${blockchainInfo.data.valuePools[3].chainValue.toLocaleString('en-US')} ZEC**`, inline: false },
+                    { name: 'Lockbox', value: `<:zcash:1060629265961472080> **${blockchainInfo.data.valuePools[4].chainValue.toLocaleString('en-US')} ZEC**`, inline: false },
+                ],
+                footer: { text: 'Data provided by ZcashBlockExplorer API' },
+                timestamp: new Date()
+            }]
+        });
     }
-    else if(cmd[0].toLocaleLowerCase() == '$zrange') {
-        if(txSummaryLock) {
+    else if (cmd[0].toLocaleLowerCase() == '$zrange') {
+        if (txSummaryLock) {
             await i.reply('Hold on until I finish a previous call to this command!');
             return;
-        }        
+        }
 
-        const latestBlock = await grpc.getLatestBlock(lc);        
-        
+        const latestBlock = await grpc.getLatestBlock(lc);
+
         let start = parseInt(latestBlock.height) - 1152;
         let end = parseInt(latestBlock.height);
-      
+
 
         // if(isNaN(cmd[1])) {
         //     // await i.reply('Please inform a valid range');
@@ -781,9 +792,9 @@ client.on('messageCreate', async (i) => {
         // } else {
         //     start = parseInt(latestBlock.height - parseInt(cmd[1]));
         // }  
-        if(cmd[1])       {
-            start=2490000;
-            end=2550000;
+        if (cmd[1]) {
+            start = 2490000;
+            end = 2550000;
         }
 
         // if(end - start > SYNC_PERIOD*4) {
@@ -799,10 +810,10 @@ client.on('messageCreate', async (i) => {
             start: start,
             end: end
         }
-                
+
         const [chart, uuid] = await createShieldedChart(dataChart);
 
-        const attach = new AttachmentBuilder(chart, {name: uuid+'.png'});
+        const attach = new AttachmentBuilder(chart, { name: uuid + '.png' });
 
         txSummaryLock = false;
 
@@ -811,16 +822,16 @@ client.on('messageCreate', async (i) => {
             .setTitle('<:zcash:1060629265961472080> Shielded Transaction Info')
             .setColor(0xf4b728)
             // .setDescription()
-            .setImage('attachment://'+uuid+'.png')
+            .setImage('attachment://' + uuid + '.png')
 
-        await i.channel.send({embeds: [zcashEmbed], files: [attach]})
+        await i.channel.send({ embeds: [zcashEmbed], files: [attach] })
     }
 
-    else if(cmd[0].toLocaleLowerCase() == '$z') {
-        if(txSummaryLock || dbSyncLock) {
+    else if (cmd[0].toLocaleLowerCase() == '$z') {
+        if (txSummaryLock || dbSyncLock) {
             await i.reply('Already processing or database not synched yet.');
             return;
-        }        
+        }
 
         // if(isNaN(cmd[1]) || isNaN(cmd[2])) {
         //     await i.reply('Please inform a valid range');
@@ -836,10 +847,10 @@ client.on('messageCreate', async (i) => {
         // }
 
         let filter = false;
-        if(cmd[1] && cmd[1].toLowerCase() == 'filter') filter = true;
+        if (cmd[1] && cmd[1].toLowerCase() == 'filter') filter = true;
 
         txSummaryLock = true;
-        
+
         const dataChart = {
             sapling: [],
             orchard: []
@@ -854,42 +865,42 @@ client.on('messageCreate', async (i) => {
         try {
             const allTx = await privacySetModel.findAll({
                 where: {
-                    height:{
+                    height: {
                         [Op.lte]: 2619266
                     }
                 }
             });
-            if(allTx) {
-                
+            if (allTx) {
+
                 totalTx = allTx.reduce((acc, curr) => curr.dataValues.transactions + acc, 0);
-                                
+
                 allTx.forEach((entry) => {
                     saplingTx += entry.sapling;
                     saplingTxFilter += entry.sapling_filter;
                     orchardTx += entry.orchard;
                     orchardTxFilter += entry.orchard_filter;
-                    if(entry.height % (SYNC_PERIOD * 90) == 0) {
+                    if (entry.height % (SYNC_PERIOD * 90) == 0) {
                         dataChart.sapling.push({
                             height: entry.height,
                             sum: saplingTx,
                             sum_filter: saplingTxFilter
                         });
-                        
+
                         dataChart.orchard.push({
                             height: entry.height,
                             sum: orchardTx,
                             sum_filter: orchardTxFilter
                         });
                     }
-                });                
+                });
             }
-        } catch(e) {
+        } catch (e) {
             console.log(e);
         }
-        
+
         const [chart, uuid] = await createShieldedAreaChart(dataChart, filter);
 
-        const attach = new AttachmentBuilder(chart, {name: uuid+'.png'});
+        const attach = new AttachmentBuilder(chart, { name: uuid + '.png' });
 
         txSummaryLock = false;
 
@@ -898,27 +909,27 @@ client.on('messageCreate', async (i) => {
             .setTitle('<:zcash:1060629265961472080> Shielded Transaction Info')
             .setColor(0xf4b728)
             .addFields([
-                {name: "Total number of transactions", value: `${totalTx}`, inline: false},                
+                { name: "Total number of transactions", value: `${totalTx}`, inline: false },
             ])
             .addFields([
-                {name: "Sapling transactions", value: `${saplingTx}`, inline: false},                
-                {name: "Sapling transactions (filtered)", value: `${saplingTxFilter}`, inline: true},                
+                { name: "Sapling transactions", value: `${saplingTx}`, inline: false },
+                { name: "Sapling transactions (filtered)", value: `${saplingTxFilter}`, inline: true },
             ])
             .addFields([
-                {name: "Orchard transactions", value: `${orchardTx}`, inline: false},                
-                {name: "Orchard transactions (filtered)", value: `${orchardTxFilter}`, inline: true},                
+                { name: "Orchard transactions", value: `${orchardTx}`, inline: false },
+                { name: "Orchard transactions (filtered)", value: `${orchardTxFilter}`, inline: true },
             ])
             // .setDescription()
-            .setImage('attachment://'+uuid+'.png')
+            .setImage('attachment://' + uuid + '.png')
 
-        await i.channel.send({embeds: [zcashEmbed], files: [attach]})
+        await i.channel.send({ embeds: [zcashEmbed], files: [attach] })
     }
 
-    else if(cmd[0].toLocaleLowerCase() == '$zummary') {
-        if(txSummaryLock || dbSyncLock) {
+    else if (cmd[0].toLocaleLowerCase() == '$zummary') {
+        if (txSummaryLock || dbSyncLock) {
             await i.reply('Already processing or database not synched yet.');
             return;
-        }        
+        }
 
         // if(isNaN(cmd[1]) || isNaN(cmd[2])) {
         //     await i.reply('Please inform a valid range');
@@ -934,10 +945,10 @@ client.on('messageCreate', async (i) => {
         // }
 
         let filter = false;
-        if(cmd[1] && cmd[1].toLowerCase() == 'filter') filter = true;
+        if (cmd[1] && cmd[1].toLowerCase() == 'filter') filter = true;
 
         txSummaryLock = true;
-        
+
         const dataChart = {
             sapling: [],
             orchard: []
@@ -951,42 +962,42 @@ client.on('messageCreate', async (i) => {
         const privacySetModel = sequelize.models.privacyset;
         try {
             const allTx = await privacySetModel.findAll();
-            if(allTx) {
-                
+            if (allTx) {
+
                 totalTx = allTx.reduce((acc, curr) => curr.dataValues.transactions + acc, 0);
-                                
+
                 allTx.forEach((entry) => {
                     saplingTx += entry.sapling;
                     saplingTxFilter += entry.sapling_filter;
                     orchardTx += entry.orchard;
                     orchardTxFilter += entry.orchard_filter;
-                    if(entry.height % (SYNC_PERIOD * 90) == 0) {
+                    if (entry.height % (SYNC_PERIOD * 90) == 0) {
                         dataChart.sapling.push({
                             height: entry.height,
                             sum: saplingTx,
                             sum_filter: saplingTx - saplingTxFilter
                         });
-                        
+
                         dataChart.orchard.push({
                             height: entry.height,
                             sum: orchardTx,
                             sum_filter: orchardTx - orchardTxFilter
                         });
 
-                    saplingTx = 0;
-                    saplingTxFilter = 0;
-                    orchardTx = 0;
-                    orchardTxFilter = 0;
+                        saplingTx = 0;
+                        saplingTxFilter = 0;
+                        orchardTx = 0;
+                        orchardTxFilter = 0;
                     }
-                });                
+                });
             }
-        } catch(e) {
+        } catch (e) {
             console.log(e);
         }
-        
+
         const [chart, uuid] = await createShieldedBarChart(dataChart, filter);
 
-        const attach = new AttachmentBuilder(chart, {name: uuid+'.png'});
+        const attach = new AttachmentBuilder(chart, { name: uuid + '.png' });
 
         txSummaryLock = false;
 
@@ -1006,9 +1017,9 @@ client.on('messageCreate', async (i) => {
             //     {name: "Orchard transactions (filtered)", value: `${orchardTxFilter}`, inline: true},                
             // ])
             // .setDescription()
-            .setImage('attachment://'+uuid+'.png')
+            .setImage('attachment://' + uuid + '.png')
 
-        await i.channel.send({embeds: [zcashEmbed], files: [attach]})
+        await i.channel.send({ embeds: [zcashEmbed], files: [attach] })
     }
 });
 
@@ -1023,14 +1034,14 @@ async function createShieldedChart(dataC) {
     const data = {
         labels: ['Sapling', 'Orchard'],
         datasets: [
-          {
-            label: 'Shielded Transactions',
-            data: [dataC.sapling, dataC.orchard],
-            backgroundColor: ['#00640a', '#5970ad'],
-          }
+            {
+                label: 'Shielded Transactions',
+                data: [dataC.sapling, dataC.orchard],
+                backgroundColor: ['#00640a', '#5970ad'],
+            }
         ]
-      };
-    
+    };
+
     const config = {
         type: 'doughnut',
         data: data,
@@ -1040,11 +1051,11 @@ async function createShieldedChart(dataC) {
                 legend: {
                     position: 'top',
                 },
-            
+
                 title: {
                     display: true,
                     text: 'Shielded Transactions'
-                },     
+                },
                 subtitle: {
                     display: true,
                     text: `From block ${dataC.start} to ${dataC.end}`
@@ -1062,13 +1073,13 @@ async function createShieldedChart(dataC) {
                         weight: 'bold',
                         size: 16
                     }
-                }                  
+                }
             }
         },
         plugins: [ChartDataLabels]
 
     };
-    
+
     const buffer = await chartJSNodeCanvas.renderToBuffer(config);
     const uuid = uuidv4();
     return [buffer, uuid];
@@ -1079,37 +1090,37 @@ async function createShieldedAreaChart(dataC, filter) {
     const mSapling = dataC.sapling.map(el => {
         let m = {};
         m.x = `${el.height}`,
-        m.y = el.sum;
+            m.y = el.sum;
         return m
     });
     const mOrchard = dataC.orchard.map(el => {
         let m = {};
         m.x = `${el.height}`,
-        m.y = el.sum > 0 ? el.sum : null;
+            m.y = el.sum > 0 ? el.sum : null;
         return m
     });
     const mSaplingF = dataC.sapling.map(el => {
         let m = {};
         m.x = `${el.height}`,
-        m.y = el.sum_filter;
+            m.y = el.sum_filter;
         return m
     });
     const mOrchardF = dataC.orchard.map(el => {
-        
+
         let m = {};
         m.x = `${el.height}`,
-        m.y = el.sum_filter > 0 ? el.sum_filter : null;;
+            m.y = el.sum_filter > 0 ? el.sum_filter : null;;
         return m
     });
 
     const sets = [];
-    if(filter) {
+    if (filter) {
         sets.push({
             label: 'Orchard transactions (Spam filtered)',
             data: mOrchardF,
             borderColor: '#9fd3e9',
             backgroundColor: '#9fd3e9aa',
-            fill: 'start', 
+            fill: 'start',
             pointRadius: 1,
             borderWidth: 2
         })
@@ -1124,7 +1135,7 @@ async function createShieldedAreaChart(dataC, filter) {
         borderWidth: 2
     });
 
-    if(filter) {
+    if (filter) {
         sets.push({
             label: 'Sapling transactions (Spam filtered)',
             data: mSaplingF,
@@ -1145,24 +1156,24 @@ async function createShieldedAreaChart(dataC, filter) {
         pointRadius: 1,
         borderWidth: 2
     });
-    
+
     const data = {
         labels: mSapling.x,
         datasets: sets
     }
-    
+
     const chartConfig = {
         type: 'line',
         data: data,
         options: {
             plugins: {
-            filler: {
-                propagate: false,
-            },
-            title: {
-                display: true,
-                text: 'Zcash Shielded Transactions'
-            }
+                filler: {
+                    propagate: false,
+                },
+                title: {
+                    display: true,
+                    text: 'Zcash Shielded Transactions'
+                }
             },
             interaction: {
                 intersect: false,
@@ -1179,37 +1190,37 @@ async function createShieldedBarChart(dataC, filter) {
     const mSapling = dataC.sapling.map(el => {
         let m = {};
         m.x = `${el.height}`,
-        m.y = el.sum;
+            m.y = el.sum;
         return m
     });
     const mOrchard = dataC.orchard.map(el => {
         let m = {};
         m.x = `${el.height}`,
-        m.y = el.sum > 0 ? el.sum : null;
+            m.y = el.sum > 0 ? el.sum : null;
         return m
     });
     const mSaplingF = dataC.sapling.map(el => {
         let m = {};
         m.x = `${el.height}`,
-        m.y = el.sum_filter;
+            m.y = el.sum_filter;
         return m
     });
     const mOrchardF = dataC.orchard.map(el => {
-        
+
         let m = {};
         m.x = `${el.height}`,
-        m.y = el.sum_filter > 0 ? el.sum_filter : null;;
+            m.y = el.sum_filter > 0 ? el.sum_filter : null;;
         return m
     });
 
     const sets = [];
-    if(filter) {
+    if (filter) {
         sets.push({
             label: 'Orchard transactions (Spam filtered)',
             data: mOrchardF,
             borderColor: '#9fd3e9',
             backgroundColor: '#9fd3e9aa',
-            fill: 'start', 
+            fill: 'start',
             pointRadius: 1,
             borderWidth: 2
         })
@@ -1224,7 +1235,7 @@ async function createShieldedBarChart(dataC, filter) {
         borderWidth: 2
     });
 
-    if(filter) {
+    if (filter) {
         sets.push({
             label: 'Sapling transactions (Spam filtered)',
             data: mSaplingF,
@@ -1245,34 +1256,34 @@ async function createShieldedBarChart(dataC, filter) {
         pointRadius: 1,
         borderWidth: 2
     });
-    
+
     const data = {
         labels: mSapling.x,
         datasets: sets
     }
-    
+
     const chartConfig = {
         type: 'bar',
         data: data,
         options: {
             plugins: {
-            filler: {
-                propagate: false,
-            },
-            title: {
-                display: true,
-                text: 'Zcash Shielded Transactions'
-            }
+                filler: {
+                    propagate: false,
+                },
+                title: {
+                    display: true,
+                    text: 'Zcash Shielded Transactions'
+                }
             },
             interaction: {
                 intersect: false,
             },
             scales: {
                 x: {
-                  stacked: true,
+                    stacked: true,
                 },
                 y: {
-                  stacked: true
+                    stacked: true
                 }
             }
         }
@@ -1282,7 +1293,7 @@ async function createShieldedBarChart(dataC, filter) {
     return [buffer, uuid];
 }
 
-async function initDb() {    
+async function initDb() {
     const latestBlock = await grpc.getLatestBlock(lc);
     // const latestBlock = {height: 1155040};    
 
@@ -1295,8 +1306,8 @@ async function initDb() {
 
         if (dbHeight) {
             const lastDbHeight = dbHeight.dataValues.height;
-      
-            if(latestBlock.height - lastDbHeight > SYNC_PERIOD) {                
+
+            if (latestBlock.height - lastDbHeight > SYNC_PERIOD) {
                 // Skip 1 block to avoid double processing previously synched block
                 syncTransactions(lastDbHeight + 1, latestBlock.height, true);
             }
@@ -1312,13 +1323,13 @@ async function initDb() {
     }
 
     // Register a interval to fetch new transactions
-    setInterval(async() => {
-        if(dbSyncLock) {
+    setInterval(async () => {
+        if (dbSyncLock) {
             return;
         }
 
         const privacySetModel = sequelize.models.privacyset;
-        const latestBlock = await grpc.getLatestBlock(lc);        
+        const latestBlock = await grpc.getLatestBlock(lc);
         try {
             const dbHeight = await privacySetModel.findOne({
                 order: [['height', 'DESC']] // Order by height in descending order
@@ -1326,14 +1337,14 @@ async function initDb() {
 
             const lastDbHeight = dbHeight.dataValues.height;
 
-            if(latestBlock.height - lastDbHeight > SYNC_PERIOD) {                
+            if (latestBlock.height - lastDbHeight > SYNC_PERIOD) {
                 console.log("Updating database");
                 syncTransactions(lastDbHeight, latestBlock.height, true);
             }
             else {
                 console.log("No need to update db yet ...");
             }
-        } catch(e) {
+        } catch (e) {
             console.log(e);
         }
 
@@ -1341,12 +1352,12 @@ async function initDb() {
     }, 60 * 60 * 1000);
 }
 
-async function syncTransactions(start, end, writeDb) {        
+async function syncTransactions(start, end, writeDb) {
     dbSyncLock = true;
-    
+
     let startHeight = start;
     const endHeight = end;
-  
+
     let blocksProcessed = 0;
     let actionsProcessed = 0;
     let spendsProcessed = 0;
@@ -1382,49 +1393,49 @@ async function syncTransactions(start, end, writeDb) {
     //     // And skip 1 block
     //     latestSynced += 1;
     // }
-    
+
     console.log(`Downloading blocks. start: ${startHeight}, end: ${endHeight}. Batch Size: ${batchSize}`);
-    
-    while(latestSynced <= endHeight) {
+
+    while (latestSynced <= endHeight) {
         const chunk = Math.min(latestSynced + batchSize, endHeight);
         try {
-            const blocks = await grpc.getBlockRange(latestSynced, chunk);                
-            
-            for(const block of blocks) {                          
-                for(const vtx of block.vtx) {                                                    
+            const blocks = await grpc.getBlockRange(latestSynced, chunk);
+
+            for (const block of blocks) {
+                for (const vtx of block.vtx) {
                     let isSpam = false;
                     let txCount = 0;
-                    if(vtx.actions.length > spamFilterLimit || vtx.outputs.length > spamFilterLimit) {
+                    if (vtx.actions.length > spamFilterLimit || vtx.outputs.length > spamFilterLimit) {
                         // console.log(`Transaction is spam ...`);
                         isSpam = true;
-                    } 
+                    }
 
-                    if(block.height >= ORCHARD_ACTIVATION) {
-                        if(vtx.actions.length > 0) {
+                    if (block.height >= ORCHARD_ACTIVATION) {
+                        if (vtx.actions.length > 0) {
                             actionsProcessed += vtx.actions.length;
                             orchardTx += 1;
-                            if(!isSpam) orchardTxFilter += 1;
+                            if (!isSpam) orchardTxFilter += 1;
                             txCount += 0.5;
                         }
                     }
 
-                    if(vtx.outputs.length > 0 || vtx.spends.length > 0) {
-                        outputsProcessed += vtx.outputs.length;                            
+                    if (vtx.outputs.length > 0 || vtx.spends.length > 0) {
+                        outputsProcessed += vtx.outputs.length;
                         saplingTx += 1
-                        if(!isSpam) saplingTxFilter += 1;
+                        if (!isSpam) saplingTxFilter += 1;
                         txCount += 0.5;
                     }
-                    
-                    spendsProcessed += vtx.spends.length;         
+
+                    spendsProcessed += vtx.spends.length;
 
                     txProcessed += Math.ceil(txCount);
-                    if(!isSpam) txProcessedFilter += Math.ceil(txCount);                   
+                    if (!isSpam) txProcessedFilter += Math.ceil(txCount);
                 }
 
                 // Save sum of transactions to database
-                if(block.height % SYNC_PERIOD == 0 && writeDb) {
+                if (block.height % SYNC_PERIOD == 0 && writeDb) {
                     // console.log(`Daily report tx total ${txProcessed} transactions\n`)
-                    try {                        
+                    try {
                         await privacySetModel.create({
                             height: block.height,
                             sapling: saplingTx,
@@ -1434,40 +1445,40 @@ async function syncTransactions(start, end, writeDb) {
                             transactions: txProcessed,
                             transactions_filter: txProcessedFilter
                         });
-                    } catch(e) {
+                    } catch (e) {
                         console.log(e)
-                    }     
+                    }
                     txProcessed = 0;
                     txProcessedFilter = 0;
                     saplingTx = 0;
                     orchardTx = 0;
                     saplingTxFilter = 0;
-                    orchardTxFilter = 0;           
+                    orchardTxFilter = 0;
                 }
             }
 
             blocksProcessed += blocks.length;
             latestSynced = chunk + 1;
         }
-        catch(e) {
+        catch (e) {
             console.log(e);
-            throw(e);
-        }                   
-    }  
+            throw (e);
+        }
+    }
 
     dbSyncLock = false;
 
-    console.log(`Processed a total of ${blocksProcessed} blocks`); 
+    console.log(`Processed a total of ${blocksProcessed} blocks`);
     console.log(`Total transactions processed: ${txProcessed}\n`);
     console.log(`Total transactions processed: ${txProcessed}\n` +
-            `Total filtered transactions processed: ${txProcessedFilter}\n` +
-            `Total sapling transactions processed: ${saplingTx}\n` +
-            `Total orchard transactions processed: ${orchardTx}\n` +
-            `Total filtered sapling transactions processed: ${saplingTxFilter}\n` +
-            `Total filtered orchard transactions processed: ${orchardTxFilter}\n` +
-            `Total orchard actions processed: ${actionsProcessed}\n` +
-            `Total sapling spends processed: ${spendsProcessed}\n` +
-            `Total sapling outputs processed: ${outputsProcessed}`);
+        `Total filtered transactions processed: ${txProcessedFilter}\n` +
+        `Total sapling transactions processed: ${saplingTx}\n` +
+        `Total orchard transactions processed: ${orchardTx}\n` +
+        `Total filtered sapling transactions processed: ${saplingTxFilter}\n` +
+        `Total filtered orchard transactions processed: ${orchardTxFilter}\n` +
+        `Total orchard actions processed: ${actionsProcessed}\n` +
+        `Total sapling spends processed: ${spendsProcessed}\n` +
+        `Total sapling outputs processed: ${outputsProcessed}`);
     // );
 
     return {
