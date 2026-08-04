@@ -36,7 +36,7 @@ const saplingChannelId = process.env.SAPLING_CHANNEL_ID;
 const orchardChannelId = process.env.ORCHARD_CHANNEL_ID;
 const lockboxChannelId = process.env.LOCKBOX_CHANNEL_ID;
 const shieldedChannelId = process.env.SHIELDED_CHANNEL_ID;
-const ironwoodChannelId = process.env.SHIELDED_CHANNEL_ID;
+const ironwoodChannelId = process.env.IRONWOOD_CHANNEL_ID;
 
 const client = new Client({
     intents: [
@@ -115,7 +115,7 @@ async function handlePoolsChannel() {
         const orchardChannelName = `🌳 Orchard: ${Math.floor(blockchainInfo.data.valuePools.orchard).toLocaleString('en-US')} ZEC`;
         const totalShieldedChannelName = `🛡️ Shielded: ${Math.floor(blockchainInfo.data.valuePools.shielded).toLocaleString('en-US')} ZEC`;
         const lockboxChannelName = `🔐 Lockbox: ${Math.floor(blockchainInfo.data.valuePools.lockbox).toLocaleString('en-US')} ZEC`;
-        const ironwoodChannelName = `🌲 Ironwood: ${Math.floor(blockchainInfo.data.valuePools.ironwood).toLocaleString('en-US')} ZEC`;
+        const ironwoodChannelName = `🪵 Ironwood: ${Math.floor(blockchainInfo.data.valuePools.ironwood).toLocaleString('en-US')} ZEC`;
 
         saplingChannel.edit({ name: `${saplingChannelName}` }).then((c) => {
             console.log(`Channel edited, new name: ${saplingChannelName}`);
