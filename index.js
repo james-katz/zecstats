@@ -742,11 +742,18 @@ client.on('messageCreate', async (i) => {
     else if (cmd[0].toLowerCase() == '$ztest') {
         await i.channel.sendTyping();
         let blockchainInfo;
+        let source = 'ZcashBlockExplorer';
         try {
             blockchainInfo = await axios.get('https://mainnet.zcashexplorer.app/api/v1/blockchain-info');
         } catch (err) {
-            interaction.editReply('ZcashBlockExplorer API is unavaiable.\n' + err);
-            return;
+            // Same getblockchaininfo fields, wrapped in "data"
+            try {
+                source = 'ZecBlock';
+                blockchainInfo = (await axios.get('https://api.zecblock.com/v1/network/blockchain-info')).data;
+            } catch (backupErr) {
+                await i.reply('ZcashBlockExplorer and ZecBlock APIs are unavailable.\n' + backupErr);
+                return;
+            }
         }
         // console.log(blockchainInfo.data)
 
@@ -768,7 +775,7 @@ client.on('messageCreate', async (i) => {
                     { name: 'Orchard', value: `<:zcash:1060629265961472080> **${blockchainInfo.data.valuePools[3].chainValue.toLocaleString('en-US')} ZEC**`, inline: false },
                     { name: 'Lockbox', value: `<:zcash:1060629265961472080> **${blockchainInfo.data.valuePools[4].chainValue.toLocaleString('en-US')} ZEC**`, inline: false },
                 ],
-                footer: { text: 'Data provided by ZcashBlockExplorer API' },
+                footer: { text: `Data provided by ${source} API` },
                 timestamp: new Date()
             }]
         });
